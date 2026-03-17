@@ -1,22 +1,40 @@
-import React from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Briefcase, Users, Calendar, UserCircle, MessageSquare } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
+import api from "../../services/api";
 
 function AlumniDashboard() {
 
-  const jobsPosted = [
-    { id: 1, company: "Microsoft", role: "Software Engineer", location: "Hyderabad" },
-    { id: 2, company: "Amazon", role: "Cloud Developer", location: "Bangalore" }
-  ];
+  const { user } = useContext(AuthContext);
 
+  const [jobsPosted, setJobsPosted] = useState([]);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
+  
   const mentorshipRequests = [
     { id: 1, name: "Rahul Kumar", branch: "IT", message: "Need guidance for placements." },
     { id: 2, name: "Sneha Reddy", branch: "CSE", message: "Interested in cloud career path." }
   ];
 
-  const upcomingEvents = [
-    { id: 1, title: "Alumni Meet 2026", date: "10 May 2026" },
-    { id: 2, title: "Career Guidance Session", date: "18 May 2026" }
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [jobsRes, eventsRes] = await Promise.all([
+          api.get('/jobs'),
+          api.get('/events')
+        ]);
+        // Filter jobs posted by this alumni (if postedBy is available)
+        const myJobs = jobsRes.data.jobs.filter(j => j.postedBy?._id === user?._id || j.postedBy === user?._id);
+        // If not populated yet or demo, just show some jobs
+        setJobsPosted(myJobs.length > 0 ? myJobs : jobsRes.data.jobs.slice(0, 2));
+        setUpcomingEvents(eventsRes.data.slice(0, 2));
+      } catch (err) {
+        console.error("Failed to fetch dashboard data:", err);
+      }
+    };
+    if (user) {
+      fetchData();
+    }
+  }, [user]);
 
   return (
 
@@ -98,7 +116,7 @@ function AlumniDashboard() {
             <UserCircle size={70} className="text-gray-400" />
 
             <h2 className="mt-4 text-lg font-bold">
-              Alumni Name
+              {user?.name || "Alumni Name"}
             </h2>
 
             <p className="text-gray-500 text-sm">

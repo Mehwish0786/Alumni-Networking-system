@@ -1,23 +1,36 @@
-import React from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Users, GraduationCap, Calendar, Briefcase } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
+import api from "../../services/api";
 
 function FacultyDashboard() {
 
-  const students = [
-    { id: 1, name: "Rahul Kumar", branch: "IT", year: "4th Year" },
-    { id: 2, name: "Sneha Reddy", branch: "CSE", year: "3rd Year" },
-    { id: 3, name: "Arjun Patel", branch: "IT", year: "4th Year" }
-  ];
+  const { user } = useContext(AuthContext);
 
-  const alumni = [
-    { id: 1, name: "Vikram Singh", company: "Google", role: "Software Engineer" },
-    { id: 2, name: "Priya Sharma", company: "Amazon", role: "Cloud Engineer" }
-  ];
+  const [stats, setStats] = useState({ totalStudents: 0, totalAlumni: 0, totalFaculty: 0 });
+  const [alumni, setAlumni] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [students, setStudents] = useState([]);
 
-  const events = [
-    { id: 1, title: "Faculty-Alumni Interaction", date: "18 April 2026" },
-    { id: 2, title: "Tech Seminar", date: "30 April 2026" }
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [statsRes, alumniRes, eventsRes, studentsRes] = await Promise.all([
+          api.get('/users/stats'),
+          api.get('/alumni/all'),
+          api.get('/events'),
+          api.get('/users/students')
+        ]);
+        setStats(statsRes.data);
+        setAlumni(alumniRes.data.alumni.slice(0, 3));
+        setEvents(eventsRes.data.slice(0, 3));
+        setStudents(studentsRes.data.slice(0, 5));
+      } catch (err) {
+        console.error("Failed to fetch dashboard data:", err);
+      }
+    };
+    fetchData();
+  }, []);
 
   return (
 
@@ -28,10 +41,10 @@ function FacultyDashboard() {
       <header>
 
         <h1 className="text-3xl font-bold text-gray-900">
-          Faculty Dashboard
+          Welcome, {user?.name || "Faculty Member"}
         </h1>
 
-        <p className="text-gray-500">
+        <p className="text-gray-500 mt-2">
           Monitor students, connect with alumni and manage events.
         </p>
 
@@ -50,7 +63,7 @@ function FacultyDashboard() {
 
           <div>
             <p className="text-gray-500 text-sm">Total Students</p>
-            <p className="text-2xl font-bold">320</p>
+            <p className="text-2xl font-bold">{stats.totalStudents}</p>
           </div>
 
         </div>
@@ -64,7 +77,7 @@ function FacultyDashboard() {
 
           <div>
             <p className="text-gray-500 text-sm">Connected Alumni</p>
-            <p className="text-2xl font-bold">150</p>
+            <p className="text-2xl font-bold">{stats.totalAlumni}</p>
           </div>
 
         </div>
@@ -78,7 +91,7 @@ function FacultyDashboard() {
 
           <div>
             <p className="text-gray-500 text-sm">Upcoming Events</p>
-            <p className="text-2xl font-bold">4</p>
+            <p className="text-2xl font-bold">{events.length}</p>
           </div>
 
         </div>
@@ -101,21 +114,23 @@ function FacultyDashboard() {
 
           <div className="space-y-3">
 
-            {students.map((student) => (
+            {students.length > 0 ? students.map((student) => (
 
-              <div key={student.id} className="border p-3 rounded-lg">
+              <div key={student._id || student.id} className="border p-3 rounded-lg">
 
-                <p className="font-semibold">
+                <p className="font-semibold text-gray-900">
                   {student.name}
                 </p>
 
                 <p className="text-sm text-gray-500">
-                  {student.branch} • {student.year}
+                  {student.department || 'IT'} • {student.allocatedClass || 'Unassigned'}
                 </p>
 
               </div>
 
-            ))}
+            )) : (
+              <p className="text-gray-500 text-sm italic">No students found for this class allocation.</p>
+            )}
 
           </div>
 
@@ -134,7 +149,7 @@ function FacultyDashboard() {
 
             {alumni.map((person) => (
 
-              <div key={person.id} className="border p-3 rounded-lg">
+              <div key={person._id || person.id} className="border p-3 rounded-lg">
 
                 <p className="font-semibold">
                   {person.name}
@@ -145,7 +160,7 @@ function FacultyDashboard() {
                 </p>
 
                 <p className="text-xs text-gray-400">
-                  {person.role}
+                  {person.jobTitle || person.role}
                 </p>
 
               </div>
@@ -169,7 +184,7 @@ function FacultyDashboard() {
 
             {events.map((event) => (
 
-              <div key={event.id} className="border p-3 rounded-lg">
+              <div key={event._id || event.id} className="border p-3 rounded-lg">
 
                 <p className="font-semibold">
                   {event.title}

@@ -1,6 +1,7 @@
 import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import api from '../services/api';
 import { Shield, Users, UserCheck, GraduationCap } from "lucide-react";
 
 const LoginPage = () => {
@@ -19,40 +20,33 @@ const LoginPage = () => {
     setError("");
     setLoading(true);
 
-    // Demo users for testing
-    const users = {
-      Student: { id: "STU001", pass: "student123" },
-      Faculty: { id: "FAC001", pass: "faculty123" },
-      Alumni: { id: "ALU001", pass: "alumni123" },
-      Admin: { id: "ADMIN001", pass: "admin123" },
-    };
-
-    const user = users[role];
-
-    if (uniqueId === user.id && password === user.pass) {
-      // Save user in context
-      login({
-        user: {
-          uniqueId,
-          role,
-        },
+    try {
+      const { data } = await api.post("/auth/login", {
+        uniqueId,
+        password,
+        role,
       });
 
-      // 🔥 Role Based Redirect
-      if (role === "Admin") {
+      // Save user to context
+      login(data);
+
+      // redirect based on role
+      if (data.role === "Admin") {
         navigate("/dashboard/admin");
-      } else if (role === "Student") {
+      } else if (data.role === "Student") {
         navigate("/dashboard/student");
-      } else if (role === "Faculty") {
+      } else if (data.role === "Faculty") {
         navigate("/dashboard/faculty");
-      } else if (role === "Alumni") {
+      } else if (data.role === "Alumni") {
         navigate("/dashboard/alumni");
       }
-    } else {
-      setError("Invalid ID or Password");
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Invalid ID or Password"
+      );
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const roles = [

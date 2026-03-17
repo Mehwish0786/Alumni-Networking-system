@@ -1,24 +1,31 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/db');
 
-const messageSchema = new mongoose.Schema({
-
+const Message = sequelize.define('Message', {
+  _id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+  },
   sender: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
+    type: DataTypes.STRING, // stored as user id string
+    allowNull: false,
   },
-
   receiver: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
-
   content: {
-    type: String,
-    required: true
-  }
+    type: DataTypes.TEXT,
+    allowNull: false,
+  },
+  isRead: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
+}, {
+  tableName: 'messages',
+  timestamps: true,
+});
 
-}, { timestamps: true });
-
-module.exports = mongoose.model("Message", messageSchema);
+module.exports = Message;

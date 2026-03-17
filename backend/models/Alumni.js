@@ -1,34 +1,39 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/db');
 
-const AlumniSchema = new mongoose.Schema({
-
+const Alumni = sequelize.define('Alumni', {
+  _id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+  },
   name: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
-
   email: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
-
   batch: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
-
   company: {
-    type: String
+    type: DataTypes.STRING,
+    allowNull: true,
   },
-
   designation: {
-    type: String
+    type: DataTypes.STRING,
+    allowNull: true,
   },
-
   location: {
-    type: String
-  }
-
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+}, {
+  tableName: 'alumni',
+  timestamps: true,
 });
 
-module.exports = mongoose.model("Alumni", AlumniSchema);
+module.exports = Alumni;

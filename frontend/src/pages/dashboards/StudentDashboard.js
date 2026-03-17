@@ -1,18 +1,31 @@
-import React from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import { Users, Calendar, Briefcase, UserCircle } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
+import api from "../../services/api";
 
 function StudentDashboard() {
 
-  const jobs = [
-    { id: 1, company: "TCS", role: "Software Engineer", location: "Hyderabad" },
-    { id: 2, company: "Infosys", role: "System Engineer", location: "Bangalore" },
-    { id: 3, company: "Wipro", role: "Developer", location: "Chennai" }
-  ];
+  const { user } = useContext(AuthContext);
 
-  const events = [
-    { id: 1, title: "Alumni Networking Meetup", date: "20 April 2026" },
-    { id: 2, title: "Career Guidance Webinar", date: "25 April 2026" }
-  ];
+  const [jobs, setJobs] = useState([]);
+  const [events, setEvents] = useState([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [jobsRes, eventsRes] = await Promise.all([
+          api.get('/jobs'),
+          api.get('/events')
+        ]);
+        setJobs(jobsRes.data.jobs.slice(0, 3)); // Only show top 3 latest
+        setEvents(eventsRes.data.slice(0, 2)); // Only show top 2
+      } catch (err) {
+        console.error("Failed to fetch dashboard data:", err);
+      }
+    };
+    fetchData();
+  }, []);
 
   return (
 
@@ -95,16 +108,16 @@ function StudentDashboard() {
             <UserCircle size={70} className="text-gray-400" />
 
             <h2 className="mt-4 text-lg font-semibold">
-              Student Name
+              {user?.name || "Student Name"}
             </h2>
 
             <p className="text-gray-500 text-sm">
               Information Technology
             </p>
 
-            <button className="mt-4 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
+            <Link to="/profile" className="mt-4 bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
               View Profile
-            </button>
+            </Link>
 
           </div>
 

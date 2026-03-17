@@ -1,64 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { Users, UserCheck, Calendar, Check, X, AlertCircle } from 'lucide-react';
+import api from '../../services/api';
 
 const AdminDashboard = () => {
 
   const [stats, setStats] = useState({
-    totalStudents: 120,
-    totalAlumni: 85,
-    totalFaculty: 25
+    totalStudents: 0,
+    totalAlumni: 0,
+    totalFaculty: 0
   });
 
   const [pendingAlumni, setPendingAlumni] = useState([]);
-
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const fetchAdminData = async () => {
+      try {
+        const statsRes = await api.get('/users/stats');
+        setStats(statsRes.data);
 
-    // Demo pending alumni
-    const demoPending = [
-      {
-        _id: "1",
-        name: "Rahul Kumar",
-        email: "rahul@gmail.com",
-        uniqueId: "ALU101",
-        company: "TCS",
-        jobTitle: "Software Engineer",
-        batch: "2020"
-      },
-      {
-        _id: "2",
-        name: "Anjali Sharma",
-        email: "anjali@gmail.com",
-        uniqueId: "ALU102",
-        company: "Infosys",
-        jobTitle: "System Engineer",
-        batch: "2019"
+        const pendingRes = await api.get('/users/pending');
+        setPendingAlumni(pendingRes.data);
+      } catch (err) {
+        console.error("Failed to fetch admin data", err);
+      } finally {
+        setLoading(false);
       }
-    ];
-
-    setPendingAlumni(demoPending);
-
-    setTimeout(() => {
-      setLoading(false);
-    }, 800);
-
+    };
+    fetchAdminData();
   }, []);
 
-  const approveUser = (id) => {
-
-    const updated = pendingAlumni.filter((user) => user._id !== id);
-
-    setPendingAlumni(updated);
-
+  const approveUser = async (id) => {
+    try {
+      await api.put(`/users/approve/${id}`);
+      setPendingAlumni(pendingAlumni.filter((user) => user._id !== id));
+    } catch (err) {
+      console.error("Failed to approve user", err);
+    }
   };
 
-  const rejectUser = (id) => {
-
-    const updated = pendingAlumni.filter((user) => user._id !== id);
-
-    setPendingAlumni(updated);
-
+  const rejectUser = async (id) => {
+    try {
+      await api.delete(`/users/reject/${id}`);
+      setPendingAlumni(pendingAlumni.filter((user) => user._id !== id));
+    } catch (err) {
+      console.error("Failed to reject user", err);
+    }
   };
 
   if (loading) return <div className="p-8">Loading Dashboard...</div>;

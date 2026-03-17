@@ -1,38 +1,75 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/db');
 const bcrypt = require('bcryptjs');
 
-const userSchema = mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  role: { 
-    type: String, 
-    required: true, 
-    enum: ['Student', 'Faculty', 'Alumni', 'Admin'] 
+const User = sequelize.define('User', {
+  _id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
   },
-  uniqueId: { type: String, required: true, unique: true }, // Reg No, Faculty ID, or Admin ID
-  department: { type: String, default: 'Information Technology' },
-  isApproved: { type: Boolean, default: function() {
-    return this.role !== 'Alumni'; // Alumni need approval, others don't for this demo
-  }},
+  name: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  email: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  role: {
+    type: DataTypes.ENUM('Student', 'Faculty', 'Alumni', 'Admin'),
+    allowNull: false,
+  },
+  uniqueId: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  department: {
+    type: DataTypes.STRING,
+    defaultValue: 'Information Technology',
+  },
+  allocatedClass: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  isApproved: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
+  },
   // Alumni specific
-  batch: String,
-  company: String,
-  jobTitle: String,
-  linkedin: String,
+  batch: { type: DataTypes.STRING, allowNull: true },
+  company: { type: DataTypes.STRING, allowNull: true },
+  jobTitle: { type: DataTypes.STRING, allowNull: true },
+  linkedin: { type: DataTypes.STRING, allowNull: true },
   // Student specific
-  academicYear: String,
-  createdAt: { type: Date, default: Date.now }
+  academicYear: { type: DataTypes.STRING, allowNull: true },
+  profileImage: { type: DataTypes.STRING, allowNull: true },
+  bio: { type: DataTypes.TEXT, allowNull: true },
+}, {
+  tableName: 'users',
+  timestamps: true,
+  hooks: {
+    beforeCreate: async (user) => {
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(user.password, salt);
+    },
+    beforeUpdate: async (user) => {
+      if (user.changed('password')) {
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(user.password, salt);
+      }
+    },
+  },
 });
 
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) next();
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-});
-
-userSchema.methods.matchPassword = async function(enteredPassword) {
+User.prototype.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+module.exports = User;

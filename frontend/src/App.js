@@ -27,9 +27,12 @@ import FacultyProfile from "./pages/profiles/FacultyProfile";
 import AlumniProfile from "./pages/profiles/AlumniProfile";
 
 /* Extra Pages */
+/* Extra Pages */
 import ChatPage from "./pages/ChatPage";
 import EventsPage from "./pages/EventsPage";
 import JobsPage from "./pages/JobsPage";
+import SearchPage from "./pages/SearchPage";
+import SettingsPage from "./pages/SettingsPage";
 
 /* Role Mapping for Dashboards */
 const dashboardRoutes = {
@@ -124,6 +127,26 @@ const App = () => {
               element={
                 <ProtectedRoute>
                   <JobsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* SEARCH */}
+            <Route
+              path="/search"
+              element={
+                <ProtectedRoute>
+                  <SearchPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* SETTINGS */}
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <SettingsPage />
                 </ProtectedRoute>
               }
             />

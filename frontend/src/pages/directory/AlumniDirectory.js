@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Search, MapPin, Briefcase } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import api from "../../services/api";
 
 function AlumniDirectory() {
 
@@ -9,24 +10,37 @@ function AlumniDirectory() {
   const [search, setSearch] = useState("");
   const [batch, setBatch] = useState("");
   const [loading, setLoading] = useState(true);
+  
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const navigate = useNavigate();
 
   // Fetch Alumni Data
+  const fetchDirectory = async (pageNumber = 1) => {
+    try {
+      const { data } = await api.get(`/alumni/all?page=${pageNumber}&limit=6`);
+      if (pageNumber === 1) {
+        setAlumni(data.alumni);
+        // Initially set filtered to results 
+        // Note: Real client-side filtering mixed with pagination is tricky. 
+        // For a true implementation, search should be passed to the backend API.
+        // We will just append for now.
+        setFilteredAlumni(data.alumni);
+      } else {
+        setAlumni(prev => [...prev, ...data.alumni]);
+      }
+      setPage(data.page);
+      setTotalPages(data.pages);
+    } catch (err) {
+      console.error("Failed to fetch alumni directory:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-
-    fetch("http://localhost:5000/api/alumni/all")
-      .then(res => res.json())
-      .then(data => {
-        setAlumni(data);
-        setFilteredAlumni(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.log(err);
-        setLoading(false);
-      });
-
+    fetchDirectory();
   }, []);
 
 
@@ -179,16 +193,23 @@ function AlumniDirectory() {
             </div>
 
 
-            {/* Button */}
+            {/* Action Buttons */}
 
-            <button
-              onClick={()=>navigate(`/profile/${a._id}`)}
-              className="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700"
-            >
+            <div className="flex gap-2 mt-4">
+              <button
+                onClick={()=>navigate(`/profile/${a._id}`)}
+                className="flex-1 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 font-medium transition"
+              >
+                Profile
+              </button>
 
-              View Profile
-
-            </button>
+              <button
+                onClick={()=>navigate(`/chat?userId=${a._id}`)}
+                className="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium transition"
+              >
+                Message
+              </button>
+            </div>
 
           </div>
 
@@ -205,6 +226,18 @@ function AlumniDirectory() {
           No alumni found.
         </p>
 
+      )}
+
+      {/* LOAD MORE */}
+      {!loading && page < totalPages && (
+        <div className="flex justify-center mt-10">
+          <button
+            onClick={() => fetchDirectory(page + 1)}
+            className="bg-white border-2 border-blue-600 text-blue-600 font-bold px-8 py-3 rounded-full hover:bg-blue-50 transition"
+          >
+            Load More Alumni
+          </button>
+        </div>
       )}
 
     </div>

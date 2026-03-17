@@ -3,10 +3,13 @@ const router = express.Router();
 
 const {
   sendMessage,
-  getMessages
+  getMessages,
+  getUnreadCount
 } = require("../controllers/chatController");
 
 router.post("/send", sendMessage);
+
+router.get("/unread/:userId", getUnreadCount);
 
 router.get("/:senderId/:receiverId", getMessages);
 

@@ -1,14 +1,18 @@
 import React, { useContext, useState, useRef, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import { User, LogOut, Menu } from "lucide-react";
+import { User, LogOut, Menu, Search, MessageCircle } from "lucide-react";
+import socket from "../services/socket";
+import api from "../services/api";
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -24,6 +28,39 @@ const Navbar = () => {
       document.removeEventListener("click", handleClickOutside);
     };
   }, []);
+
+  // Global socket setup for notifications
+  useEffect(() => {
+    if (user?._id) {
+      socket.emit("register_user", user._id);
+      socket.emit("join_room", user._id);
+
+      const handleReceive = (data) => {
+        // Only notify if we are not currently active in chat
+        if (!location.pathname.startsWith("/chat")) {
+          setUnreadCount((prev) => prev + 1);
+        }
+      };
+
+      socket.on("receive_message", handleReceive);
+
+      // Fetch initial offline unread metrics from DB
+      api.get(`/chat/unread/${user._id}`)
+        .then(res => setUnreadCount(res.data.unreadCount))
+        .catch(err => console.error(err));
+
+      return () => {
+        socket.off("receive_message", handleReceive);
+      };
+    }
+  }, [user?._id, location.pathname]);
+
+  // Reset unread when entering chat pages
+  useEffect(() => {
+    if (location.pathname.startsWith("/chat")) {
+      setUnreadCount(0);
+    }
+  }, [location.pathname]);
 
   const role = user?.role?.toLowerCase();
 
@@ -64,21 +101,31 @@ const Navbar = () => {
           </Link>
 
           {/* Center Menu */}
-          <div className="hidden md:flex gap-6 text-gray-600 font-medium">
+          <div className="hidden md:flex gap-6 text-gray-600 font-medium items-center">
             <Link to="/" className="hover:text-blue-600">Home</Link>
-            <Link to="/about" className="hover:text-blue-600">About</Link>
             <Link to="/directory" className="hover:text-blue-600">Directory</Link>
             <Link to="/events" className="hover:text-blue-600">Events</Link>
             <Link to="/jobs" className="hover:text-blue-600">Jobs</Link>
+            <Link to="/search" className="hover:text-blue-600 text-gray-400"><Search size={20}/></Link>
           </div>
 
           {/* Right Side */}
           <div className="flex items-center gap-4">
 
             {user ? (
-              <div className="relative" ref={dropdownRef}>
+              <>
+                <Link to="/chat" className="relative hover:text-blue-600 text-gray-500 mr-3 flex items-center">
+                  <MessageCircle size={22} />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center justify-center min-w-[16px] min-h-[16px]">
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
 
-                {/* Profile Button */}
+                <div className="relative" ref={dropdownRef}>
+
+                  {/* Profile Button */}
                 <button
                   onClick={() => setDropdownOpen((prev) => !prev)}
                   className="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full hover:bg-gray-200"
@@ -143,6 +190,7 @@ const Navbar = () => {
                 )}
 
               </div>
+              </>
             ) : (
               <div className="flex gap-3">
                 <Link to="/login" className="hover:text-blue-600">Login</Link>

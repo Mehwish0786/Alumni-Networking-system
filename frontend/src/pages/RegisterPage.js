@@ -8,7 +8,7 @@ const RegisterPage = () => {
   const [role, setRole] = useState('');
   const [formData, setFormData] = useState({
     name: '', email: '', password: '', uniqueId: '',
-    batch: '', company: '', jobTitle: '', linkedin: '', academicYear: ''
+    batch: '', company: '', jobTitle: '', linkedin: '', academicYear: '', allocatedClass: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -81,27 +81,36 @@ const RegisterPage = () => {
             <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="col-span-2 md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                <input required name="name" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                <input required name="name" value={formData.name} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
               </div>
               <div className="col-span-2 md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                <input required type="email" name="email" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                <input required type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
               </div>
               <div className="col-span-2 md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   {role === 'Student' || role === 'Alumni' ? 'Registration Number' : role === 'Faculty' ? 'Faculty ID' : 'Admin ID'}
                 </label>
-                <input required name="uniqueId" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                <input required name="uniqueId" value={formData.uniqueId} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
               </div>
               <div className="col-span-2 md:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input required type="password" name="password" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                <input required type="password" name="password" value={formData.password} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
               </div>
 
               {role === 'Student' && (
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Current Academic Year (e.g., 3rd Year)</label>
-                  <input required name="academicYear" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                  <input required name="academicYear" value={formData.academicYear} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                </div>
+              )}
+
+              {(role === 'Student' || role === 'Faculty' || role === 'Alumni') && (
+                <div className="col-span-2 md:col-span-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {role === 'Faculty' ? 'Allocated Class / Section' : 'Class / Section'} (e.g., CSE-A)
+                  </label>
+                  <input name="allocatedClass" value={formData.allocatedClass} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
                 </div>
               )}
 
@@ -109,19 +118,19 @@ const RegisterPage = () => {
                 <>
                   <div className="col-span-2 md:col-span-1">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Batch (e.g., 2018-2022)</label>
-                    <input required name="batch" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                    <input required name="batch" value={formData.batch} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
                   </div>
                   <div className="col-span-2 md:col-span-1">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Current Company</label>
-                    <input required name="company" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                    <input required name="company" value={formData.company} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
                   </div>
                   <div className="col-span-2 md:col-span-1">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
-                    <input required name="jobTitle" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                    <input required name="jobTitle" value={formData.jobTitle} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
                   </div>
                   <div className="col-span-2 md:col-span-1">
                     <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn Profile Link</label>
-                    <input required name="linkedin" onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
+                    <input required name="linkedin" value={formData.linkedin} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" />
                   </div>
                 </>
               )}
